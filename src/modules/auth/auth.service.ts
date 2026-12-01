@@ -33,18 +33,18 @@ const registerUserIntoDB = async (payload: IRegisterUser) => {
   return result;
 };
 
-const loginUser = async (email: string, password: string) => {
+const loginUserIntoDB = async (email: string, password: string) => {
   const isUserExists = await pool.query(
     `
-            SELECT * FROM user 
+            SELECT id, name, email, password, role FROM users 
             WHERE email = $1
         `,
     [email],
   );
 
-  const user = isUserExists.rows[0].password;
+  const user = isUserExists.rows[0];
 
-  const matchPassword = await bcrypt.compare(password, user);
+  const matchPassword = await bcrypt.compare(password, user.password);
 
   if (!isUserExists || !matchPassword) {
     throw new Error(" invalid email or password ");
@@ -59,10 +59,12 @@ const loginUser = async (email: string, password: string) => {
 
   const token = jwtHelper.generateToken(jwtPayload);
 
+  delete user.password;
+
   return { user, token };
 };
 
 export const authService = {
   registerUserIntoDB,
-  loginUser,
+  loginUserIntoDB,
 };

@@ -1,6 +1,4 @@
 import type { RequestHandler } from "express";
-import { passwordHelper } from "../../utils/passwordHelper";
-import { pool } from "../../config/db";
 import { authService } from "./auth.service";
 
 const registerUser: RequestHandler = async (req, res, next) => {
@@ -20,6 +18,26 @@ const registerUser: RequestHandler = async (req, res, next) => {
   }
 };
 
+const loginUser: RequestHandler = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    const { user, token } = await authService.loginUserIntoDB(email, password);
+
+    res.status(201).json({
+      success: true,
+      message: "User Login successfully!",
+      data: { user, token },
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
 export const authController = {
   registerUser,
+  loginUser,
 };
