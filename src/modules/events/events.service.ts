@@ -103,7 +103,7 @@ const getSingleEventFromDB = async (id: string) => {
   return eventData;
 };
 
-const updateUserIntoDB = async (payload: Partial<IEvent>, id: string) => {
+const updateEventIntoDB = async (payload: Partial<IEvent>, id: string) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
@@ -150,9 +150,21 @@ const updateUserIntoDB = async (payload: Partial<IEvent>, id: string) => {
   return result;
 };
 
+const deleteEventFromDB = async (id: string) => {
+  const result = await pool.query(
+    `
+      DELETE FROM events
+      WHERE id = $1
+    `,
+    [id],
+  );
+  return result;
+};
+
 export const eventsService = {
   createEventsIntoDB,
   getEventsFromDB,
   getSingleEventFromDB,
-  updateUserIntoDB,
+  updateEventIntoDB,
+  deleteEventFromDB
 };

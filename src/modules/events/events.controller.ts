@@ -77,6 +77,7 @@ const getSingleEvent: RequestHandler = async (req, res, next) => {
     });
   }
 };
+
 const updateEvent: RequestHandler = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -88,7 +89,10 @@ const updateEvent: RequestHandler = async (req, res, next) => {
         message: "Invalid Event ID",
       });
     }
-    const result = await eventsService.updateUserIntoDB(req.body, id as string);
+    const result = await eventsService.updateEventIntoDB(
+      req.body,
+      id as string,
+    );
 
     // const result = await eventsService.getSingleEventFromDB(id as string);
     res.status(201).json({
@@ -104,9 +108,35 @@ const updateEvent: RequestHandler = async (req, res, next) => {
   }
 };
 
+const deleteEvent: RequestHandler = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = await eventsService.deleteEventFromDB(id as string);
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "User Not Found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Event deleted successfully",
+      data: null,
+    });
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+      error: error,
+    });
+  }
+};
+
 export const eventsController = {
   createEvents,
   getAllEvents,
   getSingleEvent,
   updateEvent,
+  deleteEvent
 };
