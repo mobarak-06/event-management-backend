@@ -1,7 +1,7 @@
 import { pool } from "../../config/db";
 import type { IEvent } from "./events.interface";
 
-const createEvents = async (payload: IEvent) => {
+const createEventsIntoDB = async (payload: IEvent) => {
   const {
     title,
     description,
@@ -13,7 +13,8 @@ const createEvents = async (payload: IEvent) => {
     organizer_id,
   } = payload;
 
-  const result = await pool.query(`
+  const result = await pool.query(
+    `
         INSERT INTO events (
     title,
     description,
@@ -27,5 +28,23 @@ const createEvents = async (payload: IEvent) => {
 )
 VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
 RETURNING *;
-        `);
+        `,
+    [
+      title,
+      description,
+      category,
+      date,
+      location,
+      total_seats,
+      price,
+      organizer_id,
+    ],
+  );
+
+  return result;
 };
+
+
+export const eventsService = {
+    createEventsIntoDB
+}
