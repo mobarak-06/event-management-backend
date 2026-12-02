@@ -53,7 +53,33 @@ const getAllEvents: RequestHandler = async (req, res, next) => {
   }
 };
 
+const getSingleEvent: RequestHandler = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[1-9]\d*$/.test(id as string)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Event ID",
+      });
+    }
+
+    const result = await eventsService.getSingleEventFromDB(id as string);
+    res.status(201).json({
+      success: true,
+      message: "Event Retrieved Successfully!",
+      data: result,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error instanceof Error ? error.message : "Something went wrong",
+    });
+  }
+};
+
 export const eventsController = {
   createEvents,
   getAllEvents,
+  getSingleEvent,
 };
