@@ -12,7 +12,17 @@ router.post(
 );
 router.get("/", eventsController.getAllEvents);
 router.get("/:id", eventsController.getSingleEvent);
-router.patch("/:id", eventsController.updateEvent);
-router.delete("/:id", eventsController.deleteEvent);
+router.patch(
+  "/:id",
+  auth.verifyToken,
+  auth.authorizedRole("organizer"),
+  eventsController.updateEvent,
+);
+router.delete(
+  "/:id",
+  auth.verifyToken,
+  auth.authorizedRole("organizer"),
+  eventsController.deleteEvent,
+);
 
 export const eventRouter = router;
