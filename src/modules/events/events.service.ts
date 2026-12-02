@@ -44,7 +44,31 @@ RETURNING *;
   return result;
 };
 
+const getEventsFromDB = async (search?: string) => {
+  let query = `
+    SELECT * FROM events
+    ORDER BY created_at DESC
+  `;
+
+  let values: string[] = [];
+
+  if (search) {
+    query = `
+      SELECT * FROM events
+      WHERE title ILIKE $1
+      OR description ILIKE $1
+      ORDER BY created_at DESC
+    `;
+
+    values = [`%${search}%`];
+  }
+
+  const result = await pool.query(query, values);
+
+  return result;
+};
 
 export const eventsService = {
-    createEventsIntoDB
-}
+  createEventsIntoDB,
+  getEventsFromDB,
+};
