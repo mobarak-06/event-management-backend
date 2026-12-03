@@ -10,7 +10,7 @@ const globalErrorHandler = (
 
   res.status(statusCode).json({
     success: false,
-    message: error.message || "Internal Server Error1",
+    message: error.message || "Internal Server Error",
   });
 };
 

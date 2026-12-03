@@ -27,10 +27,7 @@ const loginUser: RequestHandler = async (req, res, next) => {
       data: { user, token },
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error instanceof Error ? error.message : "Something went wrong",
-    });
+    next(error);
   }
 };
 

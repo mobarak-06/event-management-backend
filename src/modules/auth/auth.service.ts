@@ -56,6 +56,18 @@ const registerUserIntoDB = async (payload: IRegisterUser) => {
 };
 
 const loginUserIntoDB = async (email: string, password: string) => {
+  email = email?.trim().toLowerCase();
+
+  const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+  if (!email || !emailRegex.test(email)) {
+    throw new AppError(400, "Please provide a valid email");
+  }
+
+  if (!password || !password.trim()) {
+    throw new AppError(400, "Password is required");
+  }
+
   const isUserExists = await pool.query(
     `
             SELECT id, name, email, password, role FROM users 
@@ -66,11 +78,15 @@ const loginUserIntoDB = async (email: string, password: string) => {
 
   const user = isUserExists.rows[0];
 
+   if (!user) {
+     throw new AppError(401, "Invalid email or password");
+   }
+
   const matchPassword = await bcrypt.compare(password, user.password);
 
-  if (!isUserExists || !matchPassword) {
-    throw new Error(" invalid email or password ");
-  }
+ if (!matchPassword) {
+   throw new AppError(401, "Invalid email or password");
+ }
 
   const jwtPayload = {
     id: isUserExists.rows[0].id,
