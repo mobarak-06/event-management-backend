@@ -9,6 +9,7 @@ const config = {
   port: process.env.PORT,
   connection_string: process.env.DATABASE_URL as string,
   jwt_secret: process.env.JWT_SECRET as string,
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN as string,
 };
 
 export default config;

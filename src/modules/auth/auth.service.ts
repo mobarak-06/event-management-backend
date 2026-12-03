@@ -3,18 +3,40 @@ import { pool } from "../../config/db";
 import { passwordHelper } from "../../utils/passwordHelper";
 import type { IRegisterUser } from "./auth.interface";
 import { jwtHelper } from "../../utils/jwtHelper";
+import AppError from "../../errors/AppError";
 
 const registerUserIntoDB = async (payload: IRegisterUser) => {
-  const { name, email, password, role } = payload;
+  let { name, email, password, role } = payload;
 
-  // Check existing user
+  name = name?.trim();
+
+  if (!name) {
+    throw new AppError(400, "Name is required");
+  }
+
+  email = email?.trim().toLowerCase();
+
+  const emailRegex = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+  if (!email || !emailRegex.test(email)) {
+    throw new AppError(400, "Please provide a valid email");
+  }
+
+  if (!password) {
+    throw new AppError(400, " Password is required");
+  }
+
+  if (role && !["attendee", "organizer"].includes(role)) {
+    throw new AppError(400, "Invalid user role");
+  }
+
   const existingUser = await pool.query(
     `SELECT id FROM users WHERE email = $1`,
     [email],
   );
 
   if (existingUser.rows.length > 0) {
-    throw new Error("Email already exists!");
+    throw new AppError(409, "Email already registered");
   }
 
   const hashPassword = await passwordHelper.hashPassword(password);
@@ -52,8 +74,6 @@ const loginUserIntoDB = async (email: string, password: string) => {
 
   const jwtPayload = {
     id: isUserExists.rows[0].id,
-    name: isUserExists.rows[0].name,
-    email: isUserExists.rows[0].email,
     role: isUserExists.rows[0].role,
   };
 

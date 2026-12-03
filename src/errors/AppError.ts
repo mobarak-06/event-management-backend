@@ -1,9 +1,16 @@
-export class AppError extends Error {
-  constructor(
-    public statusCode: number,
-    message: string,
-  ) {
+class AppError extends Error {
+  public statusCode: number;
+
+  constructor(statusCode: number, message: string) {
+    console.log(statusCode, message);
+
     super(message);
+
+    this.statusCode = statusCode;
     this.name = "AppError";
+
+    Error.captureStackTrace(this, this.constructor);
   }
 }
+
+export default AppError;
