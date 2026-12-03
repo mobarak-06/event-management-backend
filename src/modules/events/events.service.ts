@@ -1,4 +1,5 @@
 import { pool } from "../../config/db";
+import AppError from "../../errors/AppError";
 import type { IEvent } from "./events.interface";
 
 const createEventsIntoDB = async (payload: IEvent) => {
@@ -78,7 +79,7 @@ const getSingleEventFromDB = async (id: string) => {
   );
 
   if (singleEvent.rowCount === 0) {
-    throw new Error("Event not found");
+    throw new AppError(404, "Event not found");
   }
 
   const event = singleEvent.rows[0];
@@ -103,52 +104,99 @@ const getSingleEventFromDB = async (id: string) => {
   return eventData;
 };
 
+
 const updateEventIntoDB = async (payload: Partial<IEvent>, id: string) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
-  const user = await pool.query(
-    `
-        SELECT * FROM events
-      WHERE id = $1
-    `,
-    [id],
-  );
+  const eventResult = await pool.query(`SELECT id FROM events WHERE id = $1`, [
+    id,
+  ]);
 
-  if (user.rowCount === 0) {
-    throw new Error("user not found");
+  if (eventResult.rowCount === 0) {
+    throw new AppError(404, "Event not found");
   }
+
+  const fields: string[] = [];
+  const values: unknown[] = [];
+
+  if (title !== undefined) {
+    values.push(title);
+    fields.push(`title = $${values.length}`);
+  }
+
+  if (description !== undefined) {
+    values.push(description);
+    fields.push(`description = $${values.length}`);
+  }
+
+  if (category !== undefined) {
+    values.push(category);
+    fields.push(`category = $${values.length}`);
+  }
+
+  if (date !== undefined) {
+    values.push(date);
+    fields.push(`date = $${values.length}`);
+  }
+
+  if (location !== undefined) {
+    values.push(location);
+    fields.push(`location = $${values.length}`);
+  }
+
+  if (price !== undefined) {
+    values.push(price);
+    fields.push(`price = $${values.length}`);
+  }
+
+  if (total_seats !== undefined) {
+    const soldResult = await pool.query(
+      `
+      SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+      FROM bookings
+      WHERE event_id = $1
+      AND status = 'confirmed'
+      `,
+      [id],
+    );
+
+    const sold = Number(soldResult.rows[0].sold);
+
+    const availableSeats = total_seats - sold;
+
+    if (availableSeats < 0) {
+      throw new AppError(400, "Total seats cannot be less than sold tickets");
+    }
+
+    values.push(total_seats);
+    fields.push(`total_seats = $${values.length}`);
+
+    values.push(availableSeats);
+    fields.push(`available_seats = $${values.length}`);
+  }
+
+  if (fields.length === 0) {
+    throw new AppError(400, "No fields provided for update");
+  }
+
+  values.push(id);
 
   const result = await pool.query(
     `
     UPDATE events
-    SET 
-    title = COALESCE($1, title),
-    description = COALESCE($2, description),
-    category = COALESCE($3, category),
-    date = COALESCE($4, date),
-    location = COALESCE($5, location),
-    total_seats = COALESCE($6, total_seats),
-    price = COALESCE($7, price),
-    updated_at = NOW()
-    WHERE
-    id = $8
-     RETURNING *
+    SET
+      ${fields.join(", ")},
+      updated_at = NOW()
+    WHERE id = $${values.length}
+    RETURNING *
     `,
-    [
-      title ?? null,
-      description ?? null,
-      category ?? null,
-      date ?? null,
-      location ?? null,
-      total_seats ?? null,
-      price ?? null,
-      id,
-    ],
+    values,
   );
 
   return result;
 };
+
 
 const deleteEventFromDB = async (id: string) => {
   const result = await pool.query(
@@ -166,5 +214,5 @@ export const eventsService = {
   getEventsFromDB,
   getSingleEventFromDB,
   updateEventIntoDB,
-  deleteEventFromDB
+  deleteEventFromDB,
 };
