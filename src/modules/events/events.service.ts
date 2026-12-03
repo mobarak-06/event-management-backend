@@ -198,14 +198,57 @@ const updateEventIntoDB = async (payload: Partial<IEvent>, id: string) => {
 };
 
 
-const deleteEventFromDB = async (id: string) => {
-  const result = await pool.query(
+const deleteEventFromDB = async (id: string, userId: number) => {
+  // 1. Check event exists and get organizer_id
+  const eventResult = await pool.query(
     `
-      DELETE FROM events
+      SELECT id, organizer_id
+      FROM events
       WHERE id = $1
     `,
     [id],
   );
+
+  if (eventResult.rowCount === 0) {
+    throw new AppError(404, "Event not found");
+  }
+
+  const event = eventResult.rows[0];
+
+  // 2. Check event ownership
+  if (event.organizer_id !== userId) {
+    throw new AppError(403, "You are not authorized to delete this event");
+  }
+
+  // 3. Check confirmed bookings
+  const bookingResult = await pool.query(
+    `
+      SELECT id
+      FROM bookings
+      WHERE event_id = $1
+      AND status = 'confirmed'
+      LIMIT 1
+    `,
+    [id],
+  );
+
+  if (bookingResult.rowCount && bookingResult.rowCount > 0) {
+    throw new AppError(
+      400,
+      "Cannot delete event because confirmed bookings exist",
+    );
+  }
+
+  // 4. Delete event
+  const result = await pool.query(
+    `
+      DELETE FROM events
+      WHERE id = $1
+      RETURNING *
+    `,
+    [id],
+  );
+
   return result;
 };
 

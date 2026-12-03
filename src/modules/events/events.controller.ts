@@ -92,23 +92,15 @@ const updateEvent: RequestHandler = async (req, res, next) => {
       data: result.rows[0],
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error instanceof Error ? error.message : "Something went wrong",
-    });
+    next(error);
   }
 };
 
-const deleteEvent: RequestHandler = async (req, res) => {
+const deleteEvent: RequestHandler = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const result = await eventsService.deleteEventFromDB(id as string);
-    if (result.rowCount === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "User Not Found",
-      });
-    }
+    const userId = req.user.id
+    const result = await eventsService.deleteEventFromDB(id as string, userId);
 
     res.status(200).json({
       success: true,
@@ -116,11 +108,7 @@ const deleteEvent: RequestHandler = async (req, res) => {
       data: null,
     });
   } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-      error: error,
-    });
+    next(error)
   }
 };
 
