@@ -120,6 +120,9 @@ const createBookingIntoDB = async (
   }
 };
 
+
+
+
 export const bookingService = {
   getMyBookingsFromDB,
   createBookingIntoDB,

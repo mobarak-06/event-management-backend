@@ -3,6 +3,7 @@ import cors from "cors";
 import { authRouter } from "./modules/auth/auth.route";
 import { eventRouter } from "./modules/events/events.route";
 import { bookingRouter } from "./modules/booking/booking.route";
+import { globalErrorHandler } from "./middlewares/globalErrorHandler";
 const app = express();
 
 app.use(
@@ -20,5 +21,7 @@ app.use("/api/v1/bookings", bookingRouter);
 app.get("/", (req, res) => {
   res.send("Hello World!");
 });
+
+app.use(globalErrorHandler);
 
 export default app;
