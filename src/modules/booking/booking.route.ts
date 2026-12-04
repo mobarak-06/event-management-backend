@@ -9,6 +9,7 @@ router.post(
   auth.authorizedRole("attendee", "organizer"),
   bookingController.createBooking,
 );
+
 router.get(
   "/",
   auth.verifyToken,
@@ -16,4 +17,10 @@ router.get(
   bookingController.getMyBookings,
 );
 
+router.patch(
+  "/:id/cancel",
+  auth.verifyToken,
+  auth.authorizedRole("attendee", "organizer"),
+  bookingController.cancelBooking,
+);
 export const bookingRouter = router;
