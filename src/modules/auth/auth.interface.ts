@@ -4,3 +4,4 @@ export interface IRegisterUser {
   password: string;
   role?: "attendee" | "organizer";
 }
+

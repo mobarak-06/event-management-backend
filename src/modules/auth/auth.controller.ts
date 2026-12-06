@@ -1,10 +1,10 @@
 import type { RequestHandler } from "express";
 import { authService } from "./auth.service";
+import AppError from "../../errors/AppError";
 
 const registerUser: RequestHandler = async (req, res, next) => {
   try {
     const result = await authService.registerUserIntoDB(req.body);
-
     res.status(201).json({
       success: true,
       message: "User registered successfully!",

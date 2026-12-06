@@ -1,8 +1,10 @@
-import jwt, { type JwtPayload } from "jsonwebtoken";
+import jwt, { type JwtPayload, type SignOptions } from "jsonwebtoken";
 import config from "../config";
 
 const generateToken = (payload: JwtPayload) => {
-  return jwt.sign(payload, config.jwt_secret, { expiresIn: "7d" });
+  return jwt.sign(payload, config.jwt_secret, {
+    expiresIn: config.JWT_EXPIRES_IN,
+  } as SignOptions);
 };
 
 const verifyToken = (token: string) => {
