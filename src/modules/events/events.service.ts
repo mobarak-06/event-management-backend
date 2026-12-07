@@ -14,28 +14,41 @@ const createEventsIntoDB = async (payload: IEvent) => {
     organizer_id,
   } = payload;
 
+  if (
+    !title?.trim() ||
+    !description?.trim() ||
+    !category?.trim() ||
+    !date ||
+    !location?.trim() ||
+    total_seats == null ||
+    price == null ||
+    organizer_id == null
+  ) {
+    throw new AppError(400, "All fields are required");
+  }
+
   const result = await pool.query(
     `
-        INSERT INTO events (
-    title,
-    description,
-    category,
-    date,
-    location,
-    total_seats,
-    available_seats,
-    price,
-    organizer_id
-)
-VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
-RETURNING *;
-        `,
+      INSERT INTO events (
+        title,
+        description,
+        category,
+        date,
+        location,
+        total_seats,
+        available_seats,
+        price,
+        organizer_id
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $6, $7, $8)
+      RETURNING *;
+    `,
     [
-      title,
-      description,
-      category,
+      title.trim(),
+      description.trim(),
+      category.trim(),
       date,
-      location,
+      location.trim(),
       total_seats,
       price,
       organizer_id,
@@ -104,17 +117,46 @@ const getSingleEventFromDB = async (id: string) => {
   return eventData;
 };
 
-
-const updateEventIntoDB = async (payload: Partial<IEvent>, id: string) => {
+const updateEventIntoDB = async (
+  payload: Partial<IEvent>,
+  id: string,
+  userId: string,
+) => {
   const { title, description, category, date, location, total_seats, price } =
     payload;
 
-  const eventResult = await pool.query(`SELECT id FROM events WHERE id = $1`, [
-    id,
-  ]);
+  if (
+    (title !== undefined && !title.trim()) ||
+    (description !== undefined && !description.trim()) ||
+    (category !== undefined && !category.trim()) ||
+    (location !== undefined && !location.trim())
+  ) {
+    throw new AppError(400, "Fields cannot be empty");
+  }
+
+  if (price !== undefined && price < 0) {
+    throw new AppError(400, "Price cannot be negative");
+  }
+
+  if (total_seats !== undefined && total_seats <= 0) {
+    throw new AppError(400, "Total seats must be greater than 0");
+  }
+
+  const eventResult = await pool.query(
+    `
+      SELECT id, organizer_id
+      FROM events
+      WHERE id = $1
+    `,
+    [id],
+  );
 
   if (eventResult.rowCount === 0) {
     throw new AppError(404, "Event not found");
+  }
+
+  if (eventResult.rows[0].organizer_id !== userId) {
+    throw new AppError(403, "You Are Not Authorized To Update This Event");
   }
 
   const fields: string[] = [];
@@ -197,9 +239,7 @@ const updateEventIntoDB = async (payload: Partial<IEvent>, id: string) => {
   return result;
 };
 
-
 const deleteEventFromDB = async (id: string, userId: number) => {
-  // 1. Check event exists and get organizer_id
   const eventResult = await pool.query(
     `
       SELECT id, organizer_id
@@ -214,13 +254,10 @@ const deleteEventFromDB = async (id: string, userId: number) => {
   }
 
   const event = eventResult.rows[0];
-
-  // 2. Check event ownership
   if (event.organizer_id !== userId) {
     throw new AppError(403, "You are not authorized to delete this event");
   }
 
-  // 3. Check confirmed bookings
   const bookingResult = await pool.query(
     `
       SELECT id
@@ -239,7 +276,6 @@ const deleteEventFromDB = async (id: string, userId: number) => {
     );
   }
 
-  // 4. Delete event
   const result = await pool.query(
     `
       DELETE FROM events

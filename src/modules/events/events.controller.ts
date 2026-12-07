@@ -6,8 +6,6 @@ const createEvents: RequestHandler = async (req, res, next) => {
     const { title, description, category, date, location, total_seats, price } =
       req.body;
 
-    console.log(req.user);
-
     const payload = {
       title,
       description,
@@ -37,7 +35,7 @@ const getAllEvents: RequestHandler = async (req, res, next) => {
     const result = await eventsService.getEventsFromDB(
       typeof search === "string" ? search : undefined,
     );
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "Event Retrieved Successfully!",
       data: result.rows,
@@ -59,7 +57,7 @@ const getSingleEvent: RequestHandler = async (req, res, next) => {
     }
 
     const result = await eventsService.getSingleEventFromDB(id as string);
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "Event Retrieved Successfully!",
       data: result,
@@ -72,8 +70,7 @@ const getSingleEvent: RequestHandler = async (req, res, next) => {
 const updateEvent: RequestHandler = async (req, res, next) => {
   try {
     const { id } = req.params;
-    // const { id: organizer_id } = req.user;
-
+    const userId = req.user.id;
     if (!/^[1-9]\d*$/.test(id as string)) {
       return res.status(400).json({
         success: false,
@@ -83,10 +80,10 @@ const updateEvent: RequestHandler = async (req, res, next) => {
     const result = await eventsService.updateEventIntoDB(
       req.body,
       id as string,
+      userId as string
     );
 
-    // const result = await eventsService.getSingleEventFromDB(id as string);
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "Event Retrieved Successfully!",
       data: result.rows[0],

@@ -21,7 +21,7 @@ const loginUser: RequestHandler = async (req, res, next) => {
 
     const { user, token } = await authService.loginUserIntoDB(email, password);
 
-    res.status(201).json({
+    res.status(200).json({
       success: true,
       message: "User Login successfully!",
       data: { user, token },
