@@ -40,10 +40,8 @@ const createBookingIntoDB = async (
   const client = await pool.connect();
 
   try {
-    // Start transaction
     await client.query("BEGIN");
 
-    // 1. Find event and lock the row
     const eventResult = await client.query(
       `
         SELECT id, organizer_id, date, price, available_seats
@@ -60,30 +58,24 @@ const createBookingIntoDB = async (
 
     const event = eventResult.rows[0];
 
-    // 2. Check event ownership
     if (Number(event.organizer_id) === userId) {
       throw new AppError(403, "You cannot book your own event");
     }
 
-    // 3. Validate tickets
     if (!Number.isInteger(ticketsBooked) || ticketsBooked <= 0) {
       throw new AppError(400, "Invalid ticket quantity");
     }
 
-    // 4. Check event date
     if (new Date(event.date).getTime() < Date.now()) {
       throw new AppError(400, "Event has already passed");
     }
 
-    // 5. Check available seats
     if (Number(event.available_seats) < ticketsBooked) {
       throw new AppError(400, "Insufficient available seats");
     }
 
-    // 6. Calculate total price
     const totalPrice = Number(event.price) * ticketsBooked;
 
-    // 7. Update available seats
     await client.query(
       `
         UPDATE events
@@ -93,7 +85,7 @@ const createBookingIntoDB = async (
       [ticketsBooked, eventId],
     );
 
-    // 8. Insert booking
+  
     const bookingResult = await client.query(
       `
         INSERT INTO bookings (
@@ -109,21 +101,18 @@ const createBookingIntoDB = async (
       [eventId, userId, ticketsBooked, totalPrice, "confirmed"],
     );
 
-    // Commit transaction
     await client.query("COMMIT");
 
     return bookingResult.rows[0];
   } catch (error) {
-    // Rollback if anything fails
     await client.query("ROLLBACK");
     throw error;
   } finally {
-    // Release database connection
     client.release();
   }
 };
 
-// Cancel Booking
+
 const cancelBookingIntoDB = async (bookingId: string, userId: number) => {
   const client = await pool.connect();
 
@@ -148,19 +137,17 @@ const cancelBookingIntoDB = async (bookingId: string, userId: number) => {
       [bookingId],
     );
 
-    // 2. Check booking exists
     if (bookingResult.rowCount === 0) {
       throw new AppError(404, "Booking not found");
     }
 
     const booking = bookingResult.rows[0];
 
-    // 3. Check booking ownership
     if (booking.attendee_id !== userId) {
       throw new AppError(403, "You are not allowed to cancel this booking");
     }
 
-    // 4. Check booking status
+
     if (booking.status === "cancelled") {
       throw new AppError(409, "Booking already cancelled");
     }

@@ -48,11 +48,17 @@ const createBooking: RequestHandler = async (req, res, next) => {
   }
 };
 
-
 const cancelBooking: RequestHandler = async (req, res, next) => {
   try {
     const { id } = req.params;
     const userId = req.user!.id;
+
+    if (!/^[1-9]\d*$/.test(id as string)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Event ID",
+      });
+    }
 
     const result = await bookingService.cancelBookingIntoDB(
       id as string,
@@ -69,10 +75,8 @@ const cancelBooking: RequestHandler = async (req, res, next) => {
   }
 };
 
-
-
 export const bookingController = {
   getMyBookings,
   createBooking,
-  cancelBooking
+  cancelBooking,
 };

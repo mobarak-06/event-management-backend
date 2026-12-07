@@ -80,7 +80,7 @@ const updateEvent: RequestHandler = async (req, res, next) => {
     const result = await eventsService.updateEventIntoDB(
       req.body,
       id as string,
-      userId as string
+      userId as string,
     );
 
     res.status(200).json({
@@ -96,7 +96,14 @@ const updateEvent: RequestHandler = async (req, res, next) => {
 const deleteEvent: RequestHandler = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const userId = req.user.id
+    const userId = req.user.id;
+
+    if (!/^[1-9]\d*$/.test(id as string)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Event ID",
+      });
+    }
     const result = await eventsService.deleteEventFromDB(id as string, userId);
 
     res.status(200).json({
@@ -105,7 +112,7 @@ const deleteEvent: RequestHandler = async (req, res, next) => {
       data: null,
     });
   } catch (error: any) {
-    next(error)
+    next(error);
   }
 };
 
