@@ -19,7 +19,6 @@ A RESTful API for managing events, ticket bookings, and user authentication. Thi
 | node-postgres (pg) | Database Connection |
 | JWT | Authentication |
 | bcrypt | Password Hashing |
-| Zod | Data Validation (if implemented) |
 | Vercel | Deployment |
 
 ## ✨ Key Features
@@ -163,7 +162,7 @@ The application uses JSON Web Tokens (JWT) to authenticate users and protect pri
 Protected endpoints require a JWT token:
 
 ```http
-Authorization: Bearer YOUR_JWT_TOKEN
+Authorization:  YOUR_JWT_TOKEN
 ```
 
 The API also supports the raw token format as required by the assignment.
@@ -302,9 +301,6 @@ No request body is required.
 | 409 | Conflict |
 | 500 | Internal Server Error |
 
-## 🎥 Technical Interview Video
-
-The technical interview video demonstrates the authentication, authorization, and database security concepts used in this project.
 
 ## 🚀 Deployment
 
