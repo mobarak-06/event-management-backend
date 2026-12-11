@@ -77,7 +77,7 @@ Make sure you have installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/mobarak-06/event-management-backend.git
 ```
 
 ### 2. Navigate to the Project Directory
@@ -314,16 +314,4 @@ vercel --prod
 
 Make sure all required environment variables are configured in your Vercel project settings.
 
-## 👨‍💻 Author
 
-**Full Stack Web Developer**
-
----
-
-<p align="center">
-  <b>Event Management Scalable Backend</b>
-  <br />
-  Built with Node.js, Express.js, TypeScript & PostgreSQL
-  <br /><br />
-  ⭐ Thank you for visiting this repository!
-</p>
