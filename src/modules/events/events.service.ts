@@ -134,6 +134,18 @@ const updateEventIntoDB = async (
     throw new AppError(400, "Fields cannot be empty");
   }
 
+  if (date !== undefined) {
+    if (!date.toString().trim()) {
+      throw new AppError(400, "Date cannot be empty");
+    }
+
+    const parsedDate = new Date(date);
+
+    if (isNaN(parsedDate.getTime())) {
+      throw new AppError(400, "Invalid date format");
+    }
+  }
+
   if (price !== undefined && price < 0) {
     throw new AppError(400, "Price cannot be negative");
   }
